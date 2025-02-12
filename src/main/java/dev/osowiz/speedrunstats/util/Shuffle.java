@@ -8,13 +8,13 @@ public class Shuffle {
 
     public static <T> List<List<T>> randomForSize(List<T> objectsToShuffle, int bucketSize)
     {
-        Collections.shuffle(objectsToShuffle);
+        Collections.shuffle(objectsToShuffle, new Random(System.nanoTime()));
         return rollDivide(objectsToShuffle, getBucketCountForSize(objectsToShuffle.size(), bucketSize));
     }
 
     public static <T> List<List<T>> randomForCount(List<T> objectsToShuffle, int bucketCount)
     {
-        Collections.shuffle(objectsToShuffle);
+        Collections.shuffle(objectsToShuffle, new Random(System.nanoTime()));
         return rollDivide(objectsToShuffle, bucketCount);
     }
 

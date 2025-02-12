@@ -98,7 +98,9 @@ public final class StandardSpeedrunScoring {
             case "nether/return_to_sender":
             case "adventure/kill_a_mob":
             case "adventure/shoot_arrow":
-            case "adventure/spyglass_at_ghast": {
+            case "adventure/spyglass_at_ghast":
+            case "blowback":
+            case "walk_on_powder_snow_with_leather_boots": {
                 score = 2;
                 break;
             }
@@ -107,7 +109,11 @@ public final class StandardSpeedrunScoring {
             case "husbandry/fishy_business":
             case "adventure/ol_betsy":
             case "adventure/sniper_duel":
-            case "get_wither_skull": {
+            case "get_wither_skull":
+            case "minecraft_trials_edition":
+            case "tactical_fishing":
+            case "adventure/spyglass_at_dragon":
+            case "avoid_vibration": {
                 score = 3;
                 break;
             }
@@ -125,14 +131,16 @@ public final class StandardSpeedrunScoring {
             case "adventure/totem_of_undying":
             case "adventure/summon_iron_golem":
             case "nether/charge_respawn_anchor":
-            case "nether/distract_piglin": {
+            case "nether/distract_piglin":
+            case "whos_the_pillager_now": {
                 score = 5;
                 break;
             }
             case "story/mine_diamond":
             case "story/shiny_gear":
             case "nether/obtain_ancient_debris":
-            case "nether/fast_travel": {
+            case "nether/fast_travel":
+            case "play_jukebox_in_meadows": {
                 score = 6;
                 break;
             }
@@ -140,11 +148,13 @@ public final class StandardSpeedrunScoring {
             case "nether/explore_nether":
             case "nether/find_bastion":
             case "nether/loot_bastion":
-            case "story/enchant_item": {
+            case "story/enchant_item":
+            case "under_lock_and_key":
+            case "revaulting": {
                 score = 8;
                 break;
             }
-            case "adventure/spyglass_at_dragon": {
+            case "overoverkill": {
                 score = 10;
                 break;
             }
