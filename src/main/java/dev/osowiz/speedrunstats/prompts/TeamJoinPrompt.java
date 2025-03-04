@@ -37,7 +37,13 @@ public class TeamJoinPrompt extends ValidatingPrompt {
                 if(runner != null)
                 {
                     game.teamBuilder.setPlayerChoice(runner, choice);
+                }else
+                {
+                    game.getLogger().warning("Player " + player.getDisplayName() + " tried to join a team but was not found in the game.");
                 }
+            } else {
+                game.getLogger().info("Invalid choice " + choice + " for team join for " + context.getForWhom());
+                return END_OF_CONVERSATION;
             }
         } catch (NumberFormatException e)
         {

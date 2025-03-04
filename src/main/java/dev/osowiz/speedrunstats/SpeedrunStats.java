@@ -8,13 +8,10 @@ import dev.osowiz.speedrunstats.documents.RunDocument;
 import dev.osowiz.speedrunstats.games.Game;
 import dev.osowiz.speedrunstats.games.StandardSpeedrun;
 import dev.osowiz.speedrunstats.util.*;
-// mongodb
-// bukkit
 import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-// java
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -121,6 +118,7 @@ public final class SpeedrunStats extends JavaPlugin {
         // Plugin shutdown logic
         getLogger().info("SpeedrunStats plugin disabled, closing database connection..");
         this.database.close();
+        getLogger().info("Database connection closed");
     }
 
     public void startGame(String[] args) {

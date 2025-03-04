@@ -112,6 +112,7 @@ buildNumber.properties
 # creds file
 .credentials
 src/test/resources/.test-credentials
+sendPluginToPi.sh
 
 # Common working directory
 run/

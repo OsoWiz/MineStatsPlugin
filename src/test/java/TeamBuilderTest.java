@@ -8,7 +8,7 @@ public class TeamBuilderTest {
 
     @Test
     public void testShuffling()
-    { // shuffling is not viable for testing, so here are some prints
+    { // Random shuffling is not viable for testing, so here are some prints
         System.out.println("Now testing shuffling.");
         List<String> sixTestNames = getTestNames().subList(0, 6);
 
@@ -51,7 +51,42 @@ public class TeamBuilderTest {
         System.out.println(secondTeam);
         Assert.assertTrue(secondTeam.size() >= 1);
         Assert.assertTrue(secondTeam.contains(third));
+    }
 
+    @Test
+    public void testMoreShuffling()
+    {
+        System.out.println("Now testing more choices.");
+        List<String> testNames = getTestNames().subList(0, 6);
+        TreeMap<String, Integer> choices = new TreeMap<>();
+        String first = testNames.get(0);
+        String second = testNames.get(1);
+        String third = testNames.get(2);
+        String fourth = testNames.get(3);
+        String fifth = testNames.get(4);
+        String sixth = testNames.get(5);
+        choices.put(first, 0);
+        choices.put(second, 0);
+        choices.put(third, 1);
+        choices.put(fourth, 1);
+        List<List<String>> teams = Shuffle.byChoice(testNames, 3, choices);
+        System.out.println("Teams:");
+        teams.forEach(System.out::println);
+        List<String> firstTeam = teams.get(0);
+        System.out.println("Team 1:");
+        System.out.println(firstTeam);
+        Assert.assertTrue(firstTeam.size() >= 2);
+        Assert.assertTrue(firstTeam.contains(first));
+        Assert.assertTrue(firstTeam.contains(second));
+        List<String> secondTeam = teams.get(1);
+        System.out.println("Team 2:");
+        System.out.println(secondTeam);
+        Assert.assertTrue(secondTeam.size() >= 2);
+        Assert.assertTrue(secondTeam.contains(third));
+        Assert.assertTrue(secondTeam.contains(fourth));
+        Assert.assertEquals(2, teams.get(2).size());
+        Assert.assertTrue(teams.get(2).contains(fifth));
+        Assert.assertTrue(teams.get(2).contains(sixth));
     }
 
     @Test
@@ -68,6 +103,22 @@ public class TeamBuilderTest {
         Assert.assertEquals(5, builder.getTeamCount(11));
         builder.setTeamCount(6);
         Assert.assertEquals(5, builder.getTeamCount(5));
+    }
+
+    @Test
+    public void ensureOriginalListIsNotModified()
+    {
+        List<String> testNames = getTestNames();
+        TreeMap<String, Integer> choices = new TreeMap<>();
+        String first = testNames.get(0);
+        String second = testNames.get(1);
+        String third = testNames.get(2);
+        choices.put(first, 0);
+        choices.put(second, 0);
+        choices.put(third, 1);
+        List<String> copy = new ArrayList<>(testNames);
+        Shuffle.byChoice(testNames, 3, choices);
+        Assert.assertEquals(copy, testNames);
     }
 
 

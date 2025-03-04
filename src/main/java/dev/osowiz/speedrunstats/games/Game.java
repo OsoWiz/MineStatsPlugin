@@ -97,6 +97,7 @@ public abstract class Game {
         String highestScoreTitle = "Top 5 highest scores:";
         String mostDeathsTitle = "Top 5 most deaths combined:";
         String mostKillsTitle = "Top 5 killers:";
+        String mostKillsPerGameTitle = "Top 5 kills per game:";
         String highestRankTitle = "Top 5 highest ranks:";
         List<String> fastestTriviaLines = top5FastestRuns.stream().map(gameDocument -> ChatColor.BOLD + Helpers.timeToString(gameDocument.getCompletionTime()) + ChatColor.RESET +
                 " by " + gameDocument.getWinnerNames() + " on " + gameDocument.getDate()).toList();
@@ -112,12 +113,16 @@ public abstract class Game {
         List<String> highestRanks =  plugin.getDatabase().getTopNRankedPlayers(5).stream().map(player ->
                 ChatColor.BOLD + "" + Rank.fromCode(player.getRankCode()).getColor() + player.getName() + ChatColor.RESET
                         + " with " + Rank.fromCode(player.getRankCode()).getName()).toList();
+        List<String> highestKillsPerGame = plugin.getDatabase().getTopNPlayersByKillsPerGame(5).stream().map(player ->
+                ChatColor.BOLD + "" + Rank.fromCode(player.getRankCode()).getColor() + player.getName() + ChatColor.RESET
+                        + " with " + player.getKillsPerGame()).toList();
 
         this.scoreBoardManager.createScoreBoardWithContent("top5fastest", fastestTitle, fastestTriviaLines);
         this.scoreBoardManager.createScoreBoardWithContent("top5highest", highestScoreTitle, highestScores);
         this.scoreBoardManager.createScoreBoardWithContent("top5deaths", mostDeathsTitle, mostDeaths);
         this.scoreBoardManager.createScoreBoardWithContent("top5kills", mostKillsTitle, mostKills);
         this.scoreBoardManager.createScoreBoardWithContent("top5ranks", highestRankTitle, highestRanks);
+        this.scoreBoardManager.createScoreBoardWithContent("top5kpg", mostKillsPerGameTitle, highestKillsPerGame);
         List<String> triviaBoards = new ArrayList<>();
         triviaBoards.add("default");
         triviaBoards.add("top5fastest");
@@ -125,6 +130,7 @@ public abstract class Game {
         triviaBoards.add("top5deaths");
         triviaBoards.add("top5kills");
         triviaBoards.add("top5ranks");
+        triviaBoards.add("top5kpg");
         return this.plugin.scheduleRecurrentTask(new ScoreboardSwapTask(triviaBoards, scoreBoardManager), 5, 10);
     }
 

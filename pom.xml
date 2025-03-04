@@ -6,7 +6,7 @@
 
     <groupId>dev.OsoWiz</groupId>
     <artifactId>SpeedrunStats</artifactId>
-    <version>1.2.2-SNAPSHOT</version>
+    <version>1.2.4-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>SpeedrunStats</name>
@@ -64,7 +64,7 @@
     <dependencies>
         <dependency>
             <groupId>org.spigotmc</groupId>
-            <artifactId>spigot-api</artifactId>
+            <artifactId>spigot</artifactId> <!-- Use pure spigot for nms features -->
             <version>1.21.4-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>

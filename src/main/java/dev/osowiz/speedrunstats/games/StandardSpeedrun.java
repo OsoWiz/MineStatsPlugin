@@ -36,6 +36,7 @@ public class StandardSpeedrun extends Game {
         this.listeners.add(new PiglinLootTableFixer(plugin, config.lootTable));
         this.listeners.add(new PlayerQuitListener(plugin));
         this.listeners.add(new BlockBreakPreventer(plugin));
+        this.listeners.add(new DamagePreventListener(plugin));
         // this.listeners.add(new SpawnerFortifier(plugin));
         // register all listeners
         listeners.forEach(SpeedrunListenerBase::register);
@@ -80,6 +81,7 @@ public class StandardSpeedrun extends Game {
                 });
                 unregisterListener(BlockBreakPreventer.name);
                 unregisterListener(MovementPreventer.name);
+                unregisterListener(DamagePreventListener.name);
             }
         };
         timer.schedule(startupTask, 1000 * randomCountdown);

@@ -109,4 +109,10 @@ public class PlayerDocument {
         this.fastestTimeInSeconds = fastestTimeInSeconds;
     }
 
+    public Double getKillsPerGame() {
+        if(gamesPlayed > 0)
+            return (double) allKills / gamesPlayed;
+        return 0.0;
+    }
+
 }

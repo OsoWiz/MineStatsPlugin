@@ -23,6 +23,7 @@ import org.bson.conversions.Bson;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -156,6 +157,12 @@ public class SpeedrunDB implements AutoCloseable {
     public List<PlayerDocument> getTopNPlayersByKills(int n)
     {
         return players.find().sort(Sorts.descending("kills")).limit(n).into(new ArrayList<>());
+    }
+
+    public List<PlayerDocument> getTopNPlayersByKillsPerGame(int n)
+    {
+        ArrayList<PlayerDocument> sortables = players.find().into(new ArrayList<>());
+        return sortables.stream().sorted(Comparator.comparingDouble(PlayerDocument::getKillsPerGame)).toList().reversed();
     }
 
     public List<PlayerDocument> getTopNPlayersByDeaths(int n)

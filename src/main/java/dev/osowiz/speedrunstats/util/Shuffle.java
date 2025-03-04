@@ -20,22 +20,22 @@ public class Shuffle {
 
     public static <T> List<List<T>> byChoice(List<T> objectsToShuffle, int bucketCount, Map<T, Integer> choices)
     {
-        if(bucketCount < 1 || bucketCount < choices.size() )
+        if(bucketCount < 1)
         {
             throw new IllegalArgumentException("bucketCount must be greater than 0 and greater than the amount of choices.");
         }
-
+        List<T> remaining = new ArrayList<>(objectsToShuffle);
         List<List<T>> buckets = initiateBuckets(bucketCount);
         for(Map.Entry<T, Integer> choice : choices.entrySet())
         {
             if(choice.getKey() != null && choice.getValue() >= 0 && choice.getValue() < bucketCount)
             {
                 buckets.get(choice.getValue()).add(choice.getKey());
-                objectsToShuffle.remove(choice.getKey());
+                remaining.remove(choice.getKey());
             }
         }
         // now fill the rest randomly from the bucket with the least members
-        for(T t : objectsToShuffle)
+        for(T t : remaining)
         {
             int bucketIndex = buckets.stream()
                     .min(Comparator.comparingInt(List::size))

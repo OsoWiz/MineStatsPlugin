@@ -46,14 +46,15 @@ public class TeamBuilder {
      */
     public List<SpeedrunTeam> build(List<SpeedRunner> runners)
     {
-        List<SpeedrunTeam> teams = new ArrayList<>();
+        // copy list to ensure that no modfication is made to the original list
+        List<SpeedRunner> copiedPlayers = new ArrayList<>(runners);
         return switch (policy) {
-            case RANDOM -> shuffleRandomly(runners);
+            case RANDOM -> shuffleRandomly(copiedPlayers);
             case MINIMIZE_RANK_DISPARITY -> // currently pretty bad at minimizing rank disparity
-                    minimizeRankDisparity(runners);
-            case PLAYER_CHOICE -> shuffleByChoice(runners);
+                    minimizeRankDisparity(copiedPlayers);
+            case PLAYER_CHOICE -> shuffleByChoice(copiedPlayers);
             default -> // use the order in which the runners joined the server.
-                    groupByJoinOrder(runners);
+                    groupByJoinOrder(copiedPlayers);
         };
     }
 
