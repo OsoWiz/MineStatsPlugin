@@ -1,7 +1,7 @@
 package dev.osowiz.speedrunstats.listeners;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
-import dev.osowiz.speedrunstats.games.StandardSpeedrun;
+import dev.osowiz.speedrunstats.games.Game;
 import dev.osowiz.speedrunstats.prompts.TeleportPrompt;
 import dev.osowiz.speedrunstats.util.Helpers;
 import dev.osowiz.speedrunstats.util.SpeedRunner;
@@ -16,15 +16,15 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
-public class StandardCatchupListener extends SpeedrunListenerBase {
+public class CatchupListener extends SpeedrunListenerBase {
 
-    StandardSpeedrun game;
-    public static final String name = "StandardCatchupListener";
+    Game game;
+    public static final String name = "CatchupListener";
     private static final double STARTING_TP_COOLDOWN = 20.d;
 
     private Map<UUID, Double> coolDowns = new HashMap<UUID, Double>();
 
-    public StandardCatchupListener(SpeedrunStats plugin, StandardSpeedrun game) {
+    public CatchupListener(SpeedrunStats plugin, Game game) {
         super(plugin, name);
         this.game = game;
     }

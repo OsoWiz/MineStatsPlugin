@@ -91,20 +91,14 @@ public class SpeedrunDB implements AutoCloseable {
         return runs;
     }
 
-    public boolean updatePlayerStats(UUID playerID, Rank newRank)
+    public boolean updatePlayerStats(UUID playerID, String category, Rank newRank)
     {
         PlayerDocument player = this.findPlayer(playerID);
         if(player == null)
         {
             return false;
         }
-        List<RunDocument> runsOfThePlayer = this.findRunsByPlayer(playerID);
-        player.setGamesPlayed(runsOfThePlayer.size());
-        player.setAllKills(runsOfThePlayer.stream().mapToInt(RunDocument::getKills).sum());
-        player.setAllDeaths(runsOfThePlayer.stream().mapToInt(RunDocument::getDeaths).sum());
-        player.setHighestScore(runsOfThePlayer.stream().mapToInt(RunDocument::getScore).max().orElse(0));
-        player.setFastestTimeInSeconds(runsOfThePlayer.stream().mapToDouble(RunDocument::getTime).min().orElse(Double.POSITIVE_INFINITY));
-        player.setRankCode(newRank.getCode());
+        player.updateStats(this.findRunsByPlayer(playerID), category, newRank.getCode());
         this.updatePlayer(player);
         return true;
     }
@@ -132,9 +126,9 @@ public class SpeedrunDB implements AutoCloseable {
         return games.replaceOne(eq("_id", game.getGameID()), game).wasAcknowledged();
     }
 
-    public List<GameDocument> getFastestNGames(int n)
+    public List<GameDocument> getFastestNGames(int n, String category)
     {
-        return games.find().sort(Sorts.ascending("completion_time")).limit(n).into(new ArrayList<>());
+        return games.find(eq("category", category)).sort(Sorts.ascending("completion_time")).limit(n).into(new ArrayList<>());
     }
 
     public List<PlayerDocument> getTopNRankedPlayers(int n)

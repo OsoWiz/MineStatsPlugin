@@ -6,7 +6,6 @@ import org.bukkit.ChatColor;
 
 import java.nio.ByteBuffer;
 import java.text.DecimalFormat;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,8 +43,10 @@ public final class Helpers {
     }
 
 
+    /**
+     * @param teams ordered by their placement
+     */
     public static void sendResultsToPlayers(List<SpeedrunTeam> teams) {
-        teams.sort(Comparator.comparingInt(SpeedrunTeam::getCurrentObjectiveID).reversed());
         int previousBest = Integer.MAX_VALUE;
         int i = 1;
         for(SpeedrunTeam team : teams)

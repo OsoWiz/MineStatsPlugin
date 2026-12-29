@@ -2,7 +2,12 @@ package dev.osowiz.speedrunstats;
 
 import com.mongodb.client.model.Filters;
 import dev.osowiz.speedrunstats.commands.*;
+import dev.osowiz.speedrunstats.documents.CategoryStats;
 import dev.osowiz.speedrunstats.documents.GameDocument;
+import dev.osowiz.speedrunstats.games.BingoGame;
+import dev.osowiz.speedrunstats.games.BossHuntGame;
+import dev.osowiz.speedrunstats.games.HeightRaceGame;
+import dev.osowiz.speedrunstats.games.settings.Modifier;
 import dev.osowiz.speedrunstats.documents.PlayerDocument;
 import dev.osowiz.speedrunstats.documents.RunDocument;
 import dev.osowiz.speedrunstats.games.Game;
@@ -81,19 +86,12 @@ public final class SpeedrunStats extends JavaPlugin {
         getLogger().info("Connected to the database, currently there are " + database.getPlayers().countDocuments() + " players and " + database.getGames().countDocuments() + " games played in the database");
 
         // set up the game
-        switch(this.config.getString("gamemode"))
-        {
-            case "standard":
-                game = new StandardSpeedrun(this, new SpeedrunConfig(this.config));
-                break;
-            default:
-                getLogger().info("Gamemode not found, using standard speedrun");
-                game = new StandardSpeedrun(this, new SpeedrunConfig(this.config));
-                break;
-        }
+        game = createGame(new SpeedrunConfig(this.config));
+        getLogger().info("Game category is " + game.getCategory());
 
         SpeedrunCommandBase[] commands = {
                 new StartCommand(this),
+                new ObjectivesCommand(this, game),
                 new PointsCommand(this, game),
                 new StatsCommand(this),
                 new ConfigureCommand(this, game),
@@ -112,6 +110,19 @@ public final class SpeedrunStats extends JavaPlugin {
         }
 
         this.saveConfig();
+    }
+
+    private Game createGame(SpeedrunConfig gameConfig) {
+        if(!gameConfig.gameType.getKey().equalsIgnoreCase(gameConfig.gameMode))
+        {
+            getLogger().info("Gamemode not found, using standard speedrun");
+        }
+        return switch (gameConfig.gameType) {
+            case STANDARD -> new StandardSpeedrun(this, gameConfig);
+            case BINGO -> new BingoGame(this, gameConfig, gameConfig.bingoSettings());
+            case BOSS_HUNT -> new BossHuntGame(this, gameConfig, gameConfig.bossHuntSettings());
+            case HEIGHT_RACE -> new HeightRaceGame(this, gameConfig, gameConfig.heightRaceSettings());
+        };
     }
 
     private String readFromFile(String fileName) {
@@ -147,8 +158,7 @@ public final class SpeedrunStats extends JavaPlugin {
             }
         }
 
-        hasStarted = true;
-        this.game.startGame();
+        hasStarted = this.game.startGame();
     }
 
     public void addPlayerToGame(Player player)
@@ -174,12 +184,14 @@ public final class SpeedrunStats extends JavaPlugin {
             database.insertPlayer(playerDoc);
         }
 
+        CategoryStats categoryStats = playerDoc.statsForCategory(game.getCategory());
+        Rank rank = Rank.fromCode(categoryStats.getRankCode());
         getServer().broadcastMessage("Player " + player.getName()
-                + " with a rank " + playerDoc.getRank() + " and pb of " + Helpers.timeToString(playerDoc.getFastestTimeInSeconds()) + " has joined the game!");
-        player.setDisplayName(playerDoc.getRank().getColor() + player.getName() + ChatColor.RESET);
-        player.setPlayerListName(playerDoc.getRank().getColor() + player.getName() + ChatColor.RESET);
+                + " with a rank " + rank + " and pb of " + Helpers.timeToString(categoryStats.getFastestTimeInSeconds()) + " has joined the game!");
+        player.setDisplayName(rank.getColor() + player.getName() + ChatColor.RESET);
+        player.setPlayerListName(rank.getColor() + player.getName() + ChatColor.RESET);
         SpeedRunner runner = new SpeedRunner(player, playerDoc.getAllKills(), playerDoc.getAllDeaths(),
-                playerDoc.getHighestScore(), playerDoc.getRank(), playerDoc.getFastestTimeInSeconds());
+                categoryStats.getHighestScore(), rank, categoryStats.getFastestTimeInSeconds());
         this.game.addRunner(runner);
     }
 
@@ -202,6 +214,8 @@ public final class SpeedrunStats extends JavaPlugin {
             runDoc.setGameID(gameData.getGameID());
             runDoc.setPlayerName(runner.getName());
             runDoc.setCategory(game.getCategory());
+            runDoc.setGamemode(game.getGameType().getKey());
+            runDoc.setProgress(game.getProgress(runner));
             runDoc.setTeamID(runner.teamID);
             runDoc.setTime(runner.time);
             runDoc.setScore(game.calculateFinalScore(runner, averageRank));
@@ -220,6 +234,9 @@ public final class SpeedrunStats extends JavaPlugin {
         gameData.setNumRunners(game.getRunners().size());
         gameData.setNumTeams(game.getTeamCount());
         gameData.setCategory(game.getCategory());
+        gameData.setGamemode(game.getGameType().getKey());
+        gameData.setModifiers(game.getModifiers().stream().map(Modifier::getKey).toList());
+        gameData.setSettings(game.getSettingsDescription());
         gameData.setAvgRank(averageRank);
         gameData.setAvgScore(game.getRunners().stream().map(runner -> runner.stats.getPoints()).reduce(0, Integer::sum) / gameData.getNumRunners());
         gameData.setHighestScore(game.getRunners().stream().map(runner -> runner.stats.getPoints()).max(Integer::compare).orElse(0));
@@ -233,7 +250,7 @@ public final class SpeedrunStats extends JavaPlugin {
         for(SpeedRunner runner : game.getRunners())
         { // playerdocuments are mostly just calculated facts from runs and games and therefore are updated later.
             Rank newRank = calculateRank(runner.spigotPlayer.getUniqueId(), game.getCategory(), game.getGameDate(), database);
-            database.updatePlayerStats(runner.spigotPlayer.getUniqueId(), newRank);
+            database.updatePlayerStats(runner.spigotPlayer.getUniqueId(), game.getCategory(), newRank);
         }
     }
 
