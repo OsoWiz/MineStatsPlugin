@@ -1,7 +1,5 @@
 package dev.osowiz.speedrunstats.util;
 
-import dev.osowiz.speedrunstats.SpeedrunDB;
-import dev.osowiz.speedrunstats.documents.PlayerDocument;
 import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

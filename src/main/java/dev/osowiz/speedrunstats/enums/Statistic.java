@@ -74,14 +74,8 @@ public enum Statistic {
         if(entityType.isPresent())
         {
             return player.getStatistic(statistic, entityType.get());
-        }
-        else if(material.isPresent())
-        {
-            return player.getStatistic(statistic, material.get());
-        }
-        else
-        {
-            return player.getStatistic(statistic);
+        } else {
+            return material.map(value -> player.getStatistic(statistic, value)).orElseGet(() -> player.getStatistic(statistic));
         }
     }
 

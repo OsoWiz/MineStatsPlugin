@@ -15,7 +15,7 @@ public class ConfigureCommand extends SpeedrunCommandBase {
     private Game game;
     private final ConversationFactory factory;
     public ConfigureCommand(SpeedrunStats plugin, Game game) {
-        super(plugin);
+        super(plugin, name);
         this.game = game;
         this.factory = new ConversationFactory(plugin)
                 .withFirstPrompt(new StrategyPrompt(game))
@@ -38,6 +38,11 @@ public class ConfigureCommand extends SpeedrunCommandBase {
         Conversation convo = factory.buildConversation(player);
         convo.begin();
         return true;
+    }
+
+    @Override
+    public boolean isDebug() {
+        return false;
     }
 
 

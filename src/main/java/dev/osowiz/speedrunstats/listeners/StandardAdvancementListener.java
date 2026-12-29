@@ -6,7 +6,6 @@ import dev.osowiz.speedrunstats.util.*;
 import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
-import org.bukkit.plugin.Plugin;
 
 import static dev.osowiz.speedrunstats.util.StandardSpeedrunScoring.noMission;
 

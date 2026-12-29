@@ -29,13 +29,14 @@ public class TeleportPrompt extends NumericPrompt {
 
     @Nullable
     @Override
-    protected Prompt acceptValidatedInput(@NotNull ConversationContext conversationContext, @NotNull Number number) {
-
+    protected Prompt acceptValidatedInput(@NotNull ConversationContext conversationContext, @NotNull Number number)
+    {
         if(conversationContext.getForWhom() instanceof Player player && number instanceof Integer)
         {
             if(number.intValue() > SpeedrunTeam.NONE && number.intValue() < restOfTeam.size()) {
                 SpeedRunner target = restOfTeam.get(number.intValue());
                 Runnable runnable = new RunnableTeleport(player, target.spigotPlayer);
+                player.sendMessage("You will be teleported in " + String.format("%.2f", cooldown.floatValue()) + " seconds. Please wait.");
                 game.scheduleTask(runnable, cooldown.floatValue());
                 return END_OF_CONVERSATION;
             }

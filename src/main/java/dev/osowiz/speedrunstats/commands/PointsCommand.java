@@ -12,7 +12,7 @@ public class PointsCommand extends SpeedrunCommandBase {
     public static final String name = "points";
     private final Game game;
     public PointsCommand(SpeedrunStats plugin, Game game) {
-        super(plugin);
+        super(plugin, name);
         this.game = game;
     }
 
@@ -35,5 +35,10 @@ public class PointsCommand extends SpeedrunCommandBase {
         }
         sender.sendMessage("Player " + player.getName() + " has " + runner.stats.getPoints() + " points");
         return true;
+    }
+
+    @Override
+    public boolean isDebug() {
+        return false;
     }
 }

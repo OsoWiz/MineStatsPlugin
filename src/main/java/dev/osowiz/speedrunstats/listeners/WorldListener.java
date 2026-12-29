@@ -2,7 +2,7 @@ package dev.osowiz.speedrunstats.listeners;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
 import dev.osowiz.speedrunstats.games.Game;
-import dev.osowiz.speedrunstats.games.StandardSpeedrun;
+import org.bukkit.GameRule;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.world.WorldLoadEvent;
 
@@ -21,6 +21,9 @@ public class WorldListener extends SpeedrunListenerBase {
     @EventHandler
     public void onWorldLoad(WorldLoadEvent event) {
         game.registerScoreBoardManager();
+        if (!event.getWorld().setGameRule(GameRule.LOCATOR_BAR, false)) {
+            plugin.getLogger().warning("Unable to turn off the locator bar for world " + event.getWorld().getName());
+        }
         this.unregister();
     }
 

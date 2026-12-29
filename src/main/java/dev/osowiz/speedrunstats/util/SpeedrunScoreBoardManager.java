@@ -1,11 +1,8 @@
 package dev.osowiz.speedrunstats.util;
 
-import dev.osowiz.speedrunstats.SpeedrunStats;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import dev.osowiz.speedrunstats.enums.Statistic;
-import org.bukkit.scoreboard.Objective;
-import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 
 import java.util.Comparator;

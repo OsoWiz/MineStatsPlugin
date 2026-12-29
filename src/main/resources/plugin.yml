@@ -34,3 +34,9 @@ commands:
     description: Lists top players on various statistics.
     usage: /<command>
     aliases: [leaderboard, topdogs, bossit]
+  createstructures:
+    description: Test command for running structuremanager.
+    usage: /<command>
+  getstructures:
+    description: Test command for getting structure keys from both managers.
+    usage: /<command>

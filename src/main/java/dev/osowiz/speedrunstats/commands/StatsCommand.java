@@ -10,7 +10,7 @@ public class StatsCommand extends SpeedrunCommandBase {
 
     public static final String name = "stats";
     public StatsCommand(SpeedrunStats plugin) {
-        super(plugin);
+        super(plugin, name);
     }
 
     @Override
@@ -26,6 +26,11 @@ public class StatsCommand extends SpeedrunCommandBase {
         sender.sendMessage("You have tanked : " + Statistic.DAMAGE_TAKEN.getFormattedValue(player));
         sender.sendMessage("You have sneaked for: " +Statistic.SNEAK_TIME.getFormattedValue(player));
         return true;
+    }
+
+    @Override
+    public boolean isDebug() {
+        return false;
     }
 
 }

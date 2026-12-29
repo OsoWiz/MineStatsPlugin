@@ -10,23 +10,16 @@ import com.mongodb.client.model.Sorts;
 import dev.osowiz.speedrunstats.documents.GameDocument;
 import dev.osowiz.speedrunstats.documents.PlayerDocument;
 import dev.osowiz.speedrunstats.documents.RunDocument;
-import dev.osowiz.speedrunstats.util.Helpers;
 import dev.osowiz.speedrunstats.util.Rank;
-import dev.osowiz.speedrunstats.util.SpeedRunner;
-import org.bson.Document;
 import org.bson.UuidRepresentation;
-import org.bson.codecs.UuidCodec;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.bson.conversions.Bson;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.logging.Logger;
 
 import static com.mongodb.client.model.Filters.eq;
 import static org.bson.codecs.configuration.CodecRegistries.*;
@@ -162,7 +155,8 @@ public class SpeedrunDB implements AutoCloseable {
     public List<PlayerDocument> getTopNPlayersByKillsPerGame(int n)
     {
         ArrayList<PlayerDocument> sortables = players.find().into(new ArrayList<>());
-        return sortables.stream().sorted(Comparator.comparingDouble(PlayerDocument::getKillsPerGame)).toList().reversed();
+        int amount = Math.min(n, sortables.size());
+        return sortables.stream().sorted(Comparator.comparingDouble(PlayerDocument::getKillsPerGame)).toList().reversed().subList(0, amount);
     }
 
     public List<PlayerDocument> getTopNPlayersByDeaths(int n)

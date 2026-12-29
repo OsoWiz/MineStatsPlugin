@@ -2,8 +2,6 @@ package dev.osowiz.speedrunstats.listeners;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
 import dev.osowiz.speedrunstats.games.Game;
-import dev.osowiz.speedrunstats.util.Helpers;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerJoinEvent;

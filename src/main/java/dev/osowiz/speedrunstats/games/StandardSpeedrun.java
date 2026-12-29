@@ -1,13 +1,9 @@
 package dev.osowiz.speedrunstats.games;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
-import dev.osowiz.speedrunstats.documents.GameDocument;
-import dev.osowiz.speedrunstats.documents.PlayerDocument;
-import dev.osowiz.speedrunstats.documents.RunDocument;
 import dev.osowiz.speedrunstats.listeners.*;
 import dev.osowiz.speedrunstats.util.*;
 import org.bukkit.GameMode;
-import org.bukkit.Sound;
 import dev.osowiz.speedrunstats.enums.Statistic;
 
 import java.util.*;
@@ -37,6 +33,7 @@ public class StandardSpeedrun extends Game {
         this.listeners.add(new PlayerQuitListener(plugin));
         this.listeners.add(new BlockBreakPreventer(plugin));
         this.listeners.add(new DamagePreventListener(plugin));
+        this.listeners.add(new LocatorBarListener(plugin));
         // this.listeners.add(new SpawnerFortifier(plugin));
         // register all listeners
         listeners.forEach(SpeedrunListenerBase::register);
@@ -71,7 +68,7 @@ public class StandardSpeedrun extends Game {
             @Override
             public void run() {
                 plugin.getServer().broadcastMessage("Game has started!");
-                startTimens = System.nanoTime();
+                startTimeNs = System.nanoTime();
                 isOn = true;
                 plugin.getServer().getWorlds().forEach(world -> {
                     world.setPVP(true);

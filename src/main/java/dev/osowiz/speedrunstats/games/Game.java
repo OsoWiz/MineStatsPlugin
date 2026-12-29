@@ -25,7 +25,7 @@ public abstract class Game {
     protected ArrayList<SpeedRunner> runners = new ArrayList<SpeedRunner>();
     protected SpeedrunStats plugin;
     protected Date gameDate = new Date();
-    protected long startTimens; // start time in nanoseconds
+    protected long startTimeNs; // start time in nanoseconds
     protected List<SpeedrunTeam> teams = new ArrayList<SpeedrunTeam>();
     // public to allow easy access to prompts. todo pass the builder only?
     public TeamBuilder teamBuilder = new TeamBuilder();
@@ -34,6 +34,7 @@ public abstract class Game {
 
     protected SpeedrunConfig config;
     protected StatisticsHandler statsHandler;
+    // Todo move scoreboard related stuff elsewhere.
     protected SpeedrunScoreBoardManager scoreBoardManager;
     Scoreboard defaultScoreBoard; // scoreboard to show when player joins the server
 
@@ -115,7 +116,7 @@ public abstract class Game {
                         + " with " + Rank.fromCode(player.getRankCode()).getName()).toList();
         List<String> highestKillsPerGame = plugin.getDatabase().getTopNPlayersByKillsPerGame(5).stream().map(player ->
                 ChatColor.BOLD + "" + Rank.fromCode(player.getRankCode()).getColor() + player.getName() + ChatColor.RESET
-                        + " with " + player.getKillsPerGame()).toList();
+                        + " with " + String.format("%.2f", player.getKillsPerGame())).toList();
 
         this.scoreBoardManager.createScoreBoardWithContent("top5fastest", fastestTitle, fastestTriviaLines);
         this.scoreBoardManager.createScoreBoardWithContent("top5highest", highestScoreTitle, highestScores);
@@ -271,7 +272,7 @@ public abstract class Game {
      * Returns the start time of the game in nanoseconds.
      * @return start time in nanoseconds
      */
-    public long getStartTime(){ return startTimens;}
+    public long getStartTime(){ return startTimeNs;}
 
     // public abstract methods
 

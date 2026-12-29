@@ -15,7 +15,7 @@ public class RankCommand extends SpeedrunCommandBase {
     public static final String name = "rank";
     private Game game;
     public RankCommand(SpeedrunStats plugin, Game game) {
-        super(plugin);
+        super(plugin, name);
         this.game = game;
     }
 
@@ -42,5 +42,10 @@ public class RankCommand extends SpeedrunCommandBase {
         }
 
         return true;
+    }
+
+    @Override
+    public boolean isDebug() {
+        return false;
     }
 }

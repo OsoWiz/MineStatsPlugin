@@ -27,9 +27,9 @@ public class TeamBuilder {
         strategy = FormationStrategy.COUNT;
     }
 
-    public TeamBuilder(int teamCountSize, RafflePolicy policy) {
-        teamCountSize = teamCountSize;
-        policy = policy;
+    public TeamBuilder(int teams, RafflePolicy policyParam) {
+        teamCountSize = teams;
+        policy = policyParam;
         strategy = FormationStrategy.SIZE;
     }
 
@@ -65,7 +65,7 @@ public class TeamBuilder {
     public int getTeamCount(int numRunners) {
         switch(this.strategy) {
             case COUNT:
-                return teamCountSize <= numRunners ? teamCountSize : numRunners; // there can't be more teams than runners
+                return Math.min(teamCountSize, numRunners); // there can't be more teams than runners
             case SIZE:
                 int overFlow = numRunners % teamCountSize;
                 return numRunners / teamCountSize + (0 < overFlow ? 1 : 0);

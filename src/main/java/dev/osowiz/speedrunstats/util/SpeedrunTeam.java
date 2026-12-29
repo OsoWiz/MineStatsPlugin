@@ -1,11 +1,9 @@
 package dev.osowiz.speedrunstats.util;
 
 import org.bukkit.ChatColor;
-import org.bukkit.Color;
 import org.bukkit.scoreboard.Team;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**

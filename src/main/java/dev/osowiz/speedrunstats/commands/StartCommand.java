@@ -2,7 +2,6 @@ package dev.osowiz.speedrunstats.commands;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
 public class StartCommand extends SpeedrunCommandBase {
@@ -11,7 +10,7 @@ public class StartCommand extends SpeedrunCommandBase {
     public static final String name = "start";
 
     public StartCommand(SpeedrunStats plugin) {
-        super(plugin);
+        super(plugin, name);
     }
 
     @Override
@@ -28,6 +27,11 @@ public class StartCommand extends SpeedrunCommandBase {
         this.plugin.startGame(args);
 
         return true;
+    }
+
+    @Override
+    public boolean isDebug() {
+        return false;
     }
 
 }

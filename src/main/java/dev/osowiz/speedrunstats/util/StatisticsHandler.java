@@ -4,7 +4,6 @@ import dev.osowiz.speedrunstats.games.Game;
 import dev.osowiz.speedrunstats.enums.Statistic;
 
 import java.util.*;
-import java.util.logging.Logger;
 
 public class StatisticsHandler {
 

@@ -6,7 +6,7 @@
 
     <groupId>dev.OsoWiz</groupId>
     <artifactId>SpeedrunStats</artifactId>
-    <version>1.2.4-SNAPSHOT</version>
+    <version>1.2.7-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>SpeedrunStats</name>
@@ -56,6 +56,10 @@
             <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
         </repository>
         <repository>
+            <id>spigotmc-repo</id>
+            <url>https://hub.spigotmc.org/nexus/content/groups/public/</url>
+        </repository>
+        <repository>
             <id>sonatype</id>
             <url>https://oss.sonatype.org/content/groups/public/</url>
         </repository>
@@ -64,8 +68,8 @@
     <dependencies>
         <dependency>
             <groupId>org.spigotmc</groupId>
-            <artifactId>spigot</artifactId> <!-- Use pure spigot for nms features -->
-            <version>1.21.4-R0.1-SNAPSHOT</version>
+            <artifactId>spigot-api</artifactId> <!-- Use pure spigot for nms features -->
+            <version>26.1.2-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

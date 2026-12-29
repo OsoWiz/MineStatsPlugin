@@ -96,7 +96,7 @@ $RECYCLE.BIN/
 *.lnk
 
 target/
-
+logs/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup

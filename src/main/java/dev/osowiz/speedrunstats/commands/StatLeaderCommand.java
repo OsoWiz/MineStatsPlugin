@@ -16,7 +16,7 @@ public class StatLeaderCommand extends SpeedrunCommandBase {
 
     private Game game;
     public StatLeaderCommand(SpeedrunStats plugin, Game game) {
-        super(plugin);
+        super(plugin, name);
         this.game = game;
     }
 
@@ -36,6 +36,11 @@ public class StatLeaderCommand extends SpeedrunCommandBase {
                     player.sendMessage("Leader in stat " + stat.name() + " is somehow null. Something is off " );
             }
         }
+        return false;
+    }
+
+    @Override
+    public boolean isDebug() {
         return false;
     }
 

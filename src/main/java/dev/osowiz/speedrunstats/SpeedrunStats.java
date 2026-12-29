@@ -92,14 +92,24 @@ public final class SpeedrunStats extends JavaPlugin {
                 break;
         }
 
-        // set up commands
-        this.getCommand(StartCommand.name).setExecutor(new StartCommand(this));
-        this.getCommand(PointsCommand.name).setExecutor(new PointsCommand(this, game));
-        this.getCommand(StatsCommand.name).setExecutor(new StatsCommand(this));
-        this.getCommand(ConfigureCommand.name).setExecutor(new ConfigureCommand(this, game));
-        this.getCommand(RankCommand.name).setExecutor(new RankCommand(this, game));
-        this.getCommand(ListRanksCommand.name).setExecutor(new ListRanksCommand(this, game));
-        this.getCommand(StatLeaderCommand.name).setExecutor(new StatLeaderCommand(this, game));
+        SpeedrunCommandBase[] commands = {
+                new StartCommand(this),
+                new PointsCommand(this, game),
+                new StatsCommand(this),
+                new ConfigureCommand(this, game),
+                new RankCommand(this, game),
+                new ListRanksCommand(this, game),
+                new StatLeaderCommand(this, game),
+                new CreateStructuresCommand(this),
+                new GetStructuresCommand(this)
+        };
+        boolean debugEnabled = config.getBoolean("debug");
+        for (SpeedrunCommandBase command : commands)
+        {
+            // Debug commands are only enabled if debug setting is on.
+            if(debugEnabled || !command.isDebug())
+                this.getCommand(command.getName()).setExecutor(command);
+        }
 
         this.saveConfig();
     }

@@ -2,7 +2,6 @@ package dev.osowiz.speedrunstats.listeners;
 
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.event.Listener;
 import org.bukkit.event.HandlerList;
 public class SpeedrunListenerBase implements Listener {

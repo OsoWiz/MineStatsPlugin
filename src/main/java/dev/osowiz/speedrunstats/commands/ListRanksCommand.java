@@ -1,7 +1,6 @@
 package dev.osowiz.speedrunstats.commands;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
-import dev.osowiz.speedrunstats.documents.RunDocument;
 import dev.osowiz.speedrunstats.games.Game;
 import dev.osowiz.speedrunstats.util.Rank;
 import dev.osowiz.speedrunstats.util.SpeedRunner;
@@ -10,14 +9,13 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
-import java.util.List;
 
 public class ListRanksCommand extends SpeedrunCommandBase {
 
     public static final String name = "listranks";
     private Game game;
     public ListRanksCommand(SpeedrunStats plugin, Game game) {
-        super(plugin);
+        super(plugin, name);
         this.game = game;
     }
 
@@ -39,5 +37,10 @@ public class ListRanksCommand extends SpeedrunCommandBase {
         }
 
         return true;
+    }
+
+    @Override
+    public boolean isDebug() {
+        return false;
     }
 }

@@ -15,12 +15,12 @@ import static org.bukkit.GameMode.SPECTATOR;
 
 public class CameraDemoCommand extends SpeedrunCommandBase {
 
-    public static String name = "demo";
+    private static String name = "demo";
     private Random rand = new Random();
 
     public CameraDemoCommand(SpeedrunStats plugin)
     {
-        super(plugin);
+        super(plugin, name);
     }
 
     @Override
@@ -31,11 +31,17 @@ public class CameraDemoCommand extends SpeedrunCommandBase {
         player.sendMessage("Welcome to camera demo!");
         player.setGameMode(SPECTATOR);
         ArrayList<TimedLocation> demoPath = getDemoPath(player.getLocation()); // demo paths work as control points.
-
-
-
         return false;
+    }
 
+    @Override
+    public String getName() {
+        return "demo";
+    }
+
+    @Override
+    public boolean isDebug() {
+        return true;
     }
 
     private ArrayList<TimedLocation> getDemoPath(Location currentLocation)
