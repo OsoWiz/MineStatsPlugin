@@ -5,6 +5,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.loot.LootTable;
 
 import java.util.Set;
+import java.util.Locale;
 
 public class SpeedrunConfig {
 
@@ -17,6 +18,9 @@ public class SpeedrunConfig {
     public final LootTable lootTable;
     public final GameType gameType;
     public final Set<Modifier> modifiers;
+    public final FormationStrategy teamFormation;
+    public final RafflePolicy teamPolicy;
+    public final int teamSizeOrCount;
     public SpeedrunConfig(FileConfiguration fileconfig) {
         this.fileconfig = fileconfig;
         standardTeamSize = fileconfig.getInt("standard_team_size");
@@ -30,6 +34,10 @@ public class SpeedrunConfig {
         }
         gameType = GameType.fromKey(gameMode);
         modifiers = Modifier.fromKeys(fileconfig.getStringList("modifiers"));
+        teamFormation = FormationStrategy.valueOf(fileconfig.getString("team_formation", "SIZE").toUpperCase(Locale.ROOT));
+        teamPolicy = RafflePolicy.valueOf(fileconfig.getString("team_policy", "RANDOM").toUpperCase(Locale.ROOT));
+        teamSizeOrCount = fileconfig.getInt("team_size_or_count", Math.max(1, standardTeamSize));
+        if (teamSizeOrCount < 1) throw new IllegalArgumentException("team_size_or_count must be positive");
     }
 
     public BingoSettings bingoSettings() {

@@ -54,6 +54,8 @@ public abstract class Game {
     {
         this.plugin = plugin;
         this.config = config;
+        this.teamBuilder.setStrategy(config.teamFormation).setPolicy(config.teamPolicy)
+                .setSizeOrCount(config.teamSizeOrCount);
         this.settings = settings;
         this.modifiers = config.modifiers;
         this.statsHandler = new StatisticsHandler(this);
@@ -131,6 +133,17 @@ public abstract class Game {
         this.triviaBoardTaskID = generateAndRunTriviaBoards();
     }
 
+    /** Detaches a pre-game instance before its settings are replaced. */
+    public void dispose() {
+        cancelTriviaBoards();
+        listeners.forEach(SpeedrunListenerBase::unregister);
+    }
+
+    public void initializeAfterWorldLoad() {
+        unregisterListener(WorldListener.class.getName());
+        registerScoreBoardManager();
+    }
+
     protected int generateAndRunTriviaBoards()
     {
         plugin.getLogger().info("Generating trivia boards");
@@ -185,7 +198,7 @@ public abstract class Game {
         if(triviaBoardTaskID != -1)
         {
             plugin.cancelTask(triviaBoardTaskID);
-            runners.forEach(SpeedRunner::clearScoreBoard);
+            runners.stream().filter(runner -> runner.spigotPlayer.isOnline()).forEach(SpeedRunner::clearScoreBoard);
         }
     }
 
@@ -265,7 +278,7 @@ public abstract class Game {
     public void addRunner(SpeedRunner runner) {
         runners.add(runner);
         scoreBoardManager.updateDefaultScoreBoard();
-        scoreBoardManager.getDefaultScoreBoard().setToRunner(runner);
+        if (runner.spigotPlayer.isOnline()) scoreBoardManager.getDefaultScoreBoard().setToRunner(runner);
     }
 
     public SpeedrunTeam getTeamByID(int teamID){
@@ -356,6 +369,15 @@ public abstract class Game {
      * @return false if the game could not be started.
      */
     public boolean startGame() {
+        if (runners.isEmpty()) {
+            broadcastMessage("At least one runner is needed to start.");
+            return false;
+        }
+        if (config.standardTeamSize > 0 && teamBuilder.getStrategy() != FormationStrategy.LOOSE
+                && teamBuilder.getTeamCount(runners.size()) > ChatColorList.numColors()) {
+            broadcastMessage("There are too many teams for the available colors; adjust the team configuration.");
+            return false;
+        }
         if (!prepare()) {
             return false;
         }
@@ -446,9 +468,8 @@ public abstract class Game {
             Helpers.sendResultsToPlayers(teams);
         }
 
+        plugin.showFinishedResults(this, statsHandler.calculateLeaders());
         plugin.uploadFinishedGameData();
-        Map<Statistic, SpeedRunner> statsMap = statsHandler.calculateLeaders();
-        SpeedrunScoreBoardManager.createAndSetTriviaBoard(statsMap);
     }
 
     public abstract int calculateFinalScore(SpeedRunner runner, float averageRank);
@@ -472,7 +493,7 @@ public abstract class Game {
                 .thatExcludesNonPlayersWithMessage("You must be a player to join a team")
                 .addConversationAbandonedListener(new ConfigurationAbandonListener());
         for(SpeedRunner runner : runners) {
-           factory.buildConversation(runner.spigotPlayer).begin();
+           if (runner.spigotPlayer.isOnline()) factory.buildConversation(runner.spigotPlayer).begin();
         }
     }
 

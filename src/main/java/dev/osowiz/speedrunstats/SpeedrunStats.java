@@ -8,6 +8,9 @@ import dev.osowiz.speedrunstats.games.BingoGame;
 import dev.osowiz.speedrunstats.games.BossHuntGame;
 import dev.osowiz.speedrunstats.games.HeightRaceGame;
 import dev.osowiz.speedrunstats.games.settings.Modifier;
+import dev.osowiz.speedrunstats.enums.Statistic;
+import dev.osowiz.speedrunstats.menus.ConfigurationMenu;
+import dev.osowiz.speedrunstats.menus.ResultsMenu;
 import dev.osowiz.speedrunstats.documents.PlayerDocument;
 import dev.osowiz.speedrunstats.documents.RunDocument;
 import dev.osowiz.speedrunstats.games.Game;
@@ -25,6 +28,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 
@@ -40,6 +44,8 @@ public final class SpeedrunStats extends JavaPlugin {
     public static long rankWindow = 150L * 24L * 3600L * 1000L; // 150 days (in milliseconds)
 
     private Game game;
+    private ConfigurationMenu configurationMenu;
+    private ResultsMenu resultsMenu;
     public boolean hasStarted = false;
 
     @Override
@@ -89,11 +95,22 @@ public final class SpeedrunStats extends JavaPlugin {
         game = createGame(new SpeedrunConfig(this.config));
         getLogger().info("Game category is " + game.getCategory());
 
+        configurationMenu = new ConfigurationMenu(this);
+        resultsMenu = new ResultsMenu(this);
+        getServer().getPluginManager().registerEvents(configurationMenu, this);
+        getServer().getPluginManager().registerEvents(resultsMenu, this);
+        registerCommands();
+
+        this.saveConfig();
+    }
+
+    private void registerCommands() {
         SpeedrunCommandBase[] commands = {
                 new StartCommand(this),
                 new ObjectivesCommand(this, game),
                 new PointsCommand(this, game),
                 new StatsCommand(this),
+                new ResultsCommand(this),
                 new ConfigureCommand(this, game),
                 new RankCommand(this, game),
                 new ListRanksCommand(this, game),
@@ -109,7 +126,74 @@ public final class SpeedrunStats extends JavaPlugin {
                 this.getCommand(command.getName()).setExecutor(command);
         }
 
-        this.saveConfig();
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    public void openConfiguration(Player player) {
+        configurationMenu.open(player);
+    }
+
+    public void openResults(Player player) {
+        resultsMenu.open(player);
+    }
+
+    public void showFinishedResults(Game finishedGame, Map<Statistic, SpeedRunner> leaders) {
+        resultsMenu.capture(finishedGame, leaders);
+        getServer().broadcastMessage("Game statistics are available with /results.");
+    }
+
+    /**
+     * Replaces the pre-game instance so its listeners and category reflect the new settings.
+     */
+    public boolean applyGameConfiguration(Game expected, FileConfiguration settings,
+                                          FormationStrategy strategy, RafflePolicy policy, int sizeOrCount) {
+        if (hasStarted || game != expected) {
+            return false;
+        }
+        Game oldGame = game;
+        Game replacement = createGame(new SpeedrunConfig(settings));
+        List<SpeedRunner> runners = new ArrayList<>(oldGame.getRunners());
+        Map<UUID, Rank> ranks = new java.util.HashMap<>();
+        try {
+            for (SpeedRunner runner : runners) {
+                PlayerDocument document = database.findPlayer(runner.uid);
+                if (document != null) {
+                    ranks.put(runner.uid, Rank.fromCode(document.statsForCategory(replacement.getCategory()).getRankCode()));
+                }
+            }
+            replacement.initializeAfterWorldLoad();
+        } catch (RuntimeException ex) {
+            replacement.dispose();
+            throw ex;
+        }
+        oldGame.dispose();
+        replacement.teamBuilder = oldGame.teamBuilder;
+        replacement.teamBuilder.setStrategy(strategy).setPolicy(policy).setSizeOrCount(sizeOrCount);
+        game = replacement;
+        getConfig().set("height_race.target_y", settings.get("height_race.target_y"));
+        for (String path : settings.getKeys(true)) {
+            if (!settings.isConfigurationSection(path)) {
+                getConfig().set(path, settings.get(path));
+            }
+        }
+        this.config = getConfig();
+        saveConfig();
+        for (SpeedRunner runner : runners) {
+            runner.rank = ranks.getOrDefault(runner.uid, runner.rank);
+            if (runner.spigotPlayer.isOnline()) {
+                runner.spigotPlayer.setDisplayName(runner.rank.getColor() + runner.getName() + ChatColor.RESET);
+                runner.spigotPlayer.setPlayerListName(runner.rank.getColor() + runner.getName() + ChatColor.RESET);
+            }
+            replacement.addRunner(runner);
+        }
+        registerCommands();
+        if (settings.getInt("standard_team_size") > 0 && policy == RafflePolicy.PLAYER_CHOICE) {
+            replacement.askPlayerChoices();
+        }
+        return true;
     }
 
     private Game createGame(SpeedrunConfig gameConfig) {
@@ -138,7 +222,7 @@ public final class SpeedrunStats extends JavaPlugin {
     public void onDisable() {
         // Plugin shutdown logic
         getLogger().info("SpeedrunStats plugin disabled, closing database connection..");
-        this.database.close();
+        if (this.database != null) this.database.close();
         getLogger().info("Database connection closed");
     }
 
@@ -151,8 +235,13 @@ public final class SpeedrunStats extends JavaPlugin {
         if(args.length == 1) {
             try{
                 int teamSize = Integer.parseInt(args[0]);
+                if (teamSize < 0) {
+                    getLogger().warning("Team size must be zero or greater.");
+                    return;
+                }
                 this.config.set("standard_team_size", teamSize);
                 game.setConfig(new SpeedrunConfig(this.config));
+                if (teamSize > 0) game.teamBuilder.setTeamSize(teamSize);
             } catch (NumberFormatException e) {
                 getLogger().info("Invalid team size, using default value");
             }

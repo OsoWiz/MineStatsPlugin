@@ -18,6 +18,10 @@ public class SizeOrCountPrompt extends NumericPrompt {
     @Override
     public Prompt acceptValidatedInput(ConversationContext context, Number input)
     {
+        if (input.doubleValue() != input.intValue() || input.intValue() < 1) {
+            context.getForWhom().sendRawMessage("Enter a positive whole number.");
+            return this;
+        }
         game.teamBuilder.setSizeOrCount(input.intValue());
         // send end of file
         return new PolicyPrompt(game);

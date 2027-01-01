@@ -1,5 +1,7 @@
 package dev.osowiz.speedrunstats.games.settings;
 
+import java.util.List;
+
 /**
  * The available game modes, i.e. what the players are competing to do.
  */
@@ -21,6 +23,18 @@ public enum GameType {
      */
     public String getKey() {
         return key;
+    }
+
+    /** Configuration paths applicable to this mode. */
+    public List<String> configurablePaths() {
+        return switch (this) {
+            case STANDARD -> List.of();
+            case BINGO -> List.of("bingo.selection", "bingo.card_size", "bingo.required",
+                    "bingo.pool", "bingo.card");
+            case BOSS_HUNT -> List.of("boss_hunt.bosses", "boss_hunt.ordered");
+            case HEIGHT_RACE -> List.of("height_race.direction", "height_race.target_y",
+                    "height_race.whole_team");
+        };
     }
 
     /**
