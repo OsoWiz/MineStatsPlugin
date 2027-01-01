@@ -1,6 +1,7 @@
 package dev.osowiz.speedrunstats.util;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.*;
@@ -16,12 +17,14 @@ public class SpeedrunScoreBoard {
         this.board = board;
         objective = board.registerNewObjective(SpeedrunStats.class.getName(), Criteria.DUMMY, displayName);
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        objective.numberFormat(NumberFormat.blank());
     }
 
     public SpeedrunScoreBoard(Scoreboard board, String displayName, DisplaySlot displaySlot) {
         this.board = board;
         objective = board.registerNewObjective(SpeedrunStats.class.getName(), Criteria.DUMMY, displayName);
         objective.setDisplaySlot(displaySlot);
+        objective.numberFormat(NumberFormat.blank());
     }
 
     public void registerScore(String scoreKey, int slot, String prefix, int initialScore) {
@@ -29,7 +32,7 @@ public class SpeedrunScoreBoard {
         scoreTeam.addEntry(getSlotKey(slot));
         scoreTeam.setPrefix(prefix);
         scoreTeam.setSuffix(initialScore + "");
-        objective.getScore(scoreKey).setScore(slot); // we also need to set, otherwise this won't show up.
+        objective.getScore(getSlotKey(slot)).setScore(slot);
     }
 
     public String getSlotKey(int slot) {
@@ -84,8 +87,15 @@ public class SpeedrunScoreBoard {
      * @param line to insert to.
      */
     public void setLine(String text, int line) {
-        if(-1 < line && line < 16)
-            objective.getScore(text).setScore(line);
+        if (line < 0 || line > 15) return;
+        String teamName = "line_" + line;
+        Team team = board.getTeam(teamName);
+        if (team == null) {
+            team = board.registerNewTeam(teamName);
+            team.addEntry(getSlotKey(line));
+        }
+        team.setPrefix(text);
+        objective.getScore(getSlotKey(line)).setScore(line);
     }
 
 
@@ -98,7 +108,7 @@ public class SpeedrunScoreBoard {
         for(String line : lines) {
             if(slot < 0)
                 break;
-            objective.getScore(line).setScore(slot--);
+            setLine(line, slot--);
         }
     }
 
@@ -109,7 +119,7 @@ public class SpeedrunScoreBoard {
         {
             if(slot >= 0)
             {
-                objective.getScore(line).setScore(slot--);
+                setLine(line, slot--);
             }
         }
     }

@@ -50,8 +50,7 @@ public class TeamBuilder {
         List<SpeedRunner> copiedPlayers = new ArrayList<>(runners);
         return switch (policy) {
             case RANDOM -> shuffleRandomly(copiedPlayers);
-            case MINIMIZE_RANK_DISPARITY -> // currently pretty bad at minimizing rank disparity
-                    minimizeRankDisparity(copiedPlayers);
+            case MINIMIZE_RANK_DISPARITY -> minimizeRankDisparity(copiedPlayers);
             case PLAYER_CHOICE -> shuffleByChoice(copiedPlayers);
             default -> // use the order in which the runners joined the server.
                     groupByJoinOrder(copiedPlayers);
@@ -70,7 +69,7 @@ public class TeamBuilder {
                 int overFlow = numRunners % teamCountSize;
                 return numRunners / teamCountSize + (0 < overFlow ? 1 : 0);
             case LOOSE:
-                return ChatColorList.numColors();
+                return Math.min(numRunners, ChatColorList.numColors());
             default:
                 return numRunners;
         }
@@ -97,7 +96,7 @@ public class TeamBuilder {
         switch (strategy)
         {
             case COUNT:
-                teamedPlayers = Shuffle.randomForCount(runnersToShuffle, this.teamCountSize);
+                teamedPlayers = Shuffle.randomForCount(runnersToShuffle, getTeamCount(runnersToShuffle.size()));
                 break;
             case SIZE:
                 teamedPlayers = Shuffle.randomForSize(runnersToShuffle, this.teamCountSize);
@@ -112,14 +111,16 @@ public class TeamBuilder {
         return makeTeams(teamedPlayers);
     }
 
-    // TODO fix
     private List<SpeedrunTeam> minimizeRankDisparity(List<SpeedRunner> runnersToShuffle) {
-        runnersToShuffle.sort(Comparator.comparingInt(a -> a.rank.getCode())); // dummy implementation for now
-
+        runnersToShuffle.sort(Comparator.comparingInt((SpeedRunner runner) -> runner.rank.getCode()).reversed());
         List<List<SpeedRunner>> teamedPlayers = new ArrayList<>();
         int numTeams = getTeamCount(runnersToShuffle.size());
-        teamedPlayers = Shuffle.randomForCount(runnersToShuffle, numTeams);
-
+        for (int i = 0; i < numTeams; i++) teamedPlayers.add(new ArrayList<>());
+        for (int i = 0; i < runnersToShuffle.size(); i++) {
+            int position = i % numTeams;
+            int team = (i / numTeams) % 2 == 0 ? position : numTeams - 1 - position;
+            teamedPlayers.get(team).add(runnersToShuffle.get(i));
+        }
         return makeTeams(teamedPlayers);
     }
 
@@ -139,7 +140,7 @@ public class TeamBuilder {
         {
             case RANDOM:
                 if(1 < numRunners) {
-                    return 2 + rand.nextInt(numRunners - 1);
+                    return 2 + rand.nextInt(Math.min(numRunners, ChatColorList.numColors()) - 1);
                 }
             break;
             case MINIMIZE_RANK_DISPARITY: // todo
@@ -152,9 +153,9 @@ public class TeamBuilder {
                         numTeams = suggestedTeamCount;
                     }
                 }
-                return Math.min(numTeams, numRunners);
+                return Math.min(Math.min(numTeams, numRunners), ChatColorList.numColors());
         }
-        return numRunners;
+        return Math.min(numRunners, ChatColorList.numColors());
     }
 
     private int getTeamIDForNoChoice(List<SpeedrunTeam> teams) {
@@ -223,6 +224,10 @@ public class TeamBuilder {
     public TeamBuilder setSizeOrCount(int sizeOrCount) {
         this.teamCountSize = sizeOrCount;
         return this;
+    }
+
+    public int getSizeOrCount() {
+        return teamCountSize;
     }
 
     /**

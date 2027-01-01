@@ -11,6 +11,14 @@ import java.util.*;
 public class GameModeTest {
 
     @Test
+    public void configurablePathsAreSpecificToTheMode() {
+        Assert.assertTrue(GameType.STANDARD.configurablePaths().isEmpty());
+        Assert.assertTrue(GameType.BINGO.configurablePaths().contains("bingo.pool"));
+        Assert.assertFalse(GameType.HEIGHT_RACE.configurablePaths().contains("bingo.pool"));
+        Assert.assertTrue(GameType.BOSS_HUNT.configurablePaths().contains("boss_hunt.bosses"));
+    }
+
+    @Test
     public void orderedProgressIgnoresGoalsOutOfOrder()
     {
         ObjectiveProgress progress = new ObjectiveProgress(List.of("wither", "warden"), true, 2);

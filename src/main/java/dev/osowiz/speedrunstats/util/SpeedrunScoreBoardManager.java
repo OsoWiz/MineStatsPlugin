@@ -88,6 +88,7 @@ public class SpeedrunScoreBoardManager {
         if(scoreBoards.containsKey(name)) {
             SpeedrunScoreBoard board = scoreBoards.get(name);
             Bukkit.getOnlinePlayers().forEach(board::setToPlayer);
+            return true;
         }
         return false;
     }

@@ -1,7 +1,7 @@
 name: SpeedrunStats
 version: '${project.version}'
 main: dev.osowiz.speedrunstats.SpeedrunStats
-api-version: '1.20'
+api-version: '26.1.2'
 load: STARTUP
 authors: [OsoWiz]
 description: Plugin for speedrunning in teams
@@ -24,8 +24,11 @@ commands:
     aliases: [statistics, getstats, getstatistics]
   config:
     description: Configures the speedrun ahead.
-    usage: /<command>
+    usage: /<command> [menu|choices]
     aliases: [ conf, setup, konffi ]
+  results:
+    description: Opens the most recent game results and statistics.
+    usage: /<command>
   rank:
     description: Tells the player their rank and what contributed to it.
     usage: /<command>
