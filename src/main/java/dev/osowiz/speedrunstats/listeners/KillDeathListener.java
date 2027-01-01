@@ -1,18 +1,18 @@
 package dev.osowiz.speedrunstats.listeners;
 
 import dev.osowiz.speedrunstats.SpeedrunStats;
-import dev.osowiz.speedrunstats.games.StandardSpeedrun;
+import dev.osowiz.speedrunstats.games.Game;
 import dev.osowiz.speedrunstats.util.SpeedRunner;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
-public class StandardKillDeathListener extends SpeedrunListenerBase {
+public class KillDeathListener extends SpeedrunListenerBase {
 
-    StandardSpeedrun game;
-    public static final String name = "StandardKillDeathListener";
-    public StandardKillDeathListener(SpeedrunStats plugin, StandardSpeedrun game) {
+    Game game;
+    public static final String name = "KillDeathListener";
+    public KillDeathListener(SpeedrunStats plugin, Game game) {
         super(plugin, name);
         this.game = game;
     }

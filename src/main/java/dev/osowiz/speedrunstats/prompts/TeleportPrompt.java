@@ -1,6 +1,6 @@
 package dev.osowiz.speedrunstats.prompts;
 
-import dev.osowiz.speedrunstats.games.StandardSpeedrun;
+import dev.osowiz.speedrunstats.games.Game;
 import dev.osowiz.speedrunstats.runnable.RunnableTeleport;
 import dev.osowiz.speedrunstats.util.SpeedRunner;
 import dev.osowiz.speedrunstats.util.SpeedrunTeam;
@@ -19,8 +19,8 @@ public class TeleportPrompt extends NumericPrompt {
 
     private final List<SpeedRunner> restOfTeam;
     private final Double cooldown;
-    private final StandardSpeedrun game; // this seems excessive. Is there a better way to schedule tasks?
-    public TeleportPrompt(StandardSpeedrun game, Player player, SpeedrunTeam team, Double cooldown) {
+    private final Game game; // this seems excessive. Is there a better way to schedule tasks?
+    public TeleportPrompt(Game game, Player player, SpeedrunTeam team, Double cooldown) {
         restOfTeam = team.getRunners().stream().filter(r -> !r.spigotPlayer.getUniqueId().equals(player.getUniqueId())).toList();
         this.cooldown = cooldown;
         this.game = game;

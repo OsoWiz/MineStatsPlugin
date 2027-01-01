@@ -8,6 +8,7 @@ import org.bson.types.ObjectId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -38,6 +39,13 @@ public class GameDocument {
     private List<String> winnerNames;
     @BsonProperty("date")
     private Date date;
+    // missing from documents saved before there were multiple game modes
+    @BsonProperty("gamemode")
+    private String gamemode;
+    @BsonProperty("modifiers")
+    private List<String> modifiers;
+    @BsonProperty("settings")
+    private Map<String, String> settings;
 
 
     public GameDocument(UUID gameID, String category, int numRunners, int numTeams, float avgRank, int avgScore, int winnerTeamID, int highestScore, double completionTime, List<String> winnerNames, Date date)
@@ -128,6 +136,30 @@ public class GameDocument {
 
     public void addWinnerName(String winnerName) {
         this.winnerNames.add(winnerName);
+    }
+
+    public String getGamemode() {
+        return gamemode;
+    }
+
+    public void setGamemode(String gamemode) {
+        this.gamemode = gamemode;
+    }
+
+    public List<String> getModifiers() {
+        return modifiers;
+    }
+
+    public void setModifiers(List<String> modifiers) {
+        this.modifiers = modifiers;
+    }
+
+    public Map<String, String> getSettings() {
+        return settings;
+    }
+
+    public void setSettings(Map<String, String> settings) {
+        this.settings = settings;
     }
 
     public Date getDate() {

@@ -10,6 +10,10 @@ commands:
   start:
     description: Start a speedrun
     usage: /<command> <category>
+  objectives:
+    description: Shows the objectives of the current game and your progress.
+    usage: /<command>
+    aliases: [goals, card, bingo]
   points:
     description: Tells the number of points you have
     usage: /<command>

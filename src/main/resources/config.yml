@@ -1,6 +1,20 @@
 operator_uid: "f6600c00-9a8e-4c95-9d02-f15179ccd5df"
 # game configuration
-gamemode: "standard"
+gamemode: "standard" # standard, bingo, boss_hunt or height_race
+modifiers: [] # rules applied on top of any gamemode: elytra
+bingo: # first to complete achievements from a shared card
+  selection: "random" # random or fixed
+  card_size: 5 # achievements on a random card
+  required: 5 # achievements needed to win
+  pool: [] # achievements random cards are drawn from, e.g. "story/mine_diamond". Empty uses the built-in pool.
+  card: [] # achievements used with fixed selection
+boss_hunt: # first to slay the bosses
+  bosses: ["ender_dragon", "wither"] # ender_dragon, wither, elder_guardian, warden
+  ordered: false # whether bosses must be slain in the listed order
+height_race: # first to the top or bottom of the overworld
+  direction: "top" # top or bottom
+  whole_team: false # whether every team member has to get there
+  # target_y: 320 # defaults to 320 for top and -60 for bottom
 delete_worlds_on_startup: false
 prevent_movement_at_start: true
 debug: true

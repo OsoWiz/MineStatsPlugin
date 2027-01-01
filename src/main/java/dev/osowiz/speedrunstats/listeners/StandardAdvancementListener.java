@@ -3,7 +3,6 @@ package dev.osowiz.speedrunstats.listeners;
 import dev.osowiz.speedrunstats.SpeedrunStats;
 import dev.osowiz.speedrunstats.games.StandardSpeedrun;
 import dev.osowiz.speedrunstats.util.*;
-import org.bukkit.ChatColor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerAdvancementDoneEvent;
 
@@ -38,19 +37,7 @@ public class StandardAdvancementListener extends SpeedrunListenerBase {
 
         if(res.getAdvancementLevel() == StandardSpeedrunScoring.finalMission)
         {
-            // end the game
-            long endTimens = System.nanoTime();
-            double elapsedTimeInSeconds = ((double) (endTimens - game.getStartTime())) / 1e9; // divide by billion to get seconds
-            if(team != null) {
-                team.getRunners().forEach(teamRunner -> {
-                    teamRunner.time = elapsedTimeInSeconds;
-                });
-                plugin.getServer().broadcastMessage(team.teamColor + "Team " + team.teamID + " " + ChatColor.RESET + " has finished the game in " + Helpers.timeToString(elapsedTimeInSeconds) + "!");
-            } else {
-                runner.time = elapsedTimeInSeconds;
-                plugin.getServer().broadcastMessage(runner.getName() + " has finished the game in " + Helpers.timeToString(elapsedTimeInSeconds) + "!");
-            }
-            game.endGame();
+            game.finish(runner);
             this.unregister(); // no more advancements points
         }
     } // end of function

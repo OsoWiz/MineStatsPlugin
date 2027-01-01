@@ -37,6 +37,11 @@ public class RunDocument {
     Integer score;
     @BsonProperty("date")
     Date date;
+    // missing from documents saved before there were multiple game modes
+    @BsonProperty("gamemode")
+    String gamemode;
+    @BsonProperty("progress")
+    Integer progress;
 
     public RunDocument(UUID playerID, UUID gameID, String playerName, String category, int teamID, double time, int kills, int deaths, int score, Date date) {
         this.id = UUID.randomUUID();
@@ -148,6 +153,22 @@ public class RunDocument {
 
     public void setScore(Integer score) {
         this.score = score;
+    }
+
+    public String getGamemode() {
+        return gamemode;
+    }
+
+    public void setGamemode(String gamemode) {
+        this.gamemode = gamemode;
+    }
+
+    public Integer getProgress() {
+        return progress;
+    }
+
+    public void setProgress(Integer progress) {
+        this.progress = progress;
     }
 
     public Date getDate() {
